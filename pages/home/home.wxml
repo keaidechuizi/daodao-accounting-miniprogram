@@ -1,0 +1,115 @@
+<!-- pages/home/home.wxml -->
+<view class="page-wrap">
+
+  <!-- ── Hero ── -->
+  <view class="hero">
+    <view class="hero-label">本月支出</view>
+    <view class="hero-amount">
+      <text class="hero-small">¥</text>
+      <text class="hero-num">{{monthTotal}}</text>
+    </view>
+
+    <view class="budget-unset" wx:if="{{!budget}}" bindtap="openBudgetModal">
+      <text class="budget-unset-hint">💡 设置月度预算，追踪消费目标</text>
+      <text class="budget-unset-btn">去设置</text>
+    </view>
+
+    <view class="budget-area" wx:if="{{budget > 0}}">
+      <view class="budget-row">
+        <text class="budget-label">月预算 ¥{{budget}}</text>
+        <text class="budget-remain {{budgetOver ? 'over' : ''}}">{{budgetRemainText}}</text>
+      </view>
+      <view class="bbar-bg">
+        <view class="bbar-fill" style="width:{{progressPct}}%;background:{{barColor}}"></view>
+      </view>
+      <view class="budget-tip-row">
+        <text class="budget-tip">{{progressTip}}</text>
+        <text class="budget-tip-edit" bindtap="openBudgetModal">修改预算</text>
+      </view>
+    </view>
+
+    <view class="hero-stats">
+      <view class="hstat">
+        <text class="hstat-label">今日</text>
+        <text class="hstat-val">¥{{todayTotal}}</text>
+      </view>
+      <view class="hstat hstat-mid">
+        <text class="hstat-label">本周</text>
+        <text class="hstat-val">¥{{weekTotal}}</text>
+      </view>
+      <view class="hstat">
+        <text class="hstat-label">累计笔数</text>
+        <text class="hstat-val">{{totalCnt}}笔</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- ── 最近记录 ── -->
+  <view class="sec-hdr">
+    <text class="sec-hdr-title">最近记录</text>
+    <text class="sec-hdr-link" bindtap="goStats">查看统计 →</text>
+  </view>
+
+  <view class="empty" wx:if="{{billGroups.length === 0}}">
+    <view class="eico">📝</view>
+    <text>还没有记录\n点击底部 + 开始记账</text>
+  </view>
+
+  <view wx:for="{{billGroups}}" wx:key="dateKey" class="bill-group">
+    <view class="bill-ghdr">
+      <text class="bill-ghdr-date">{{item.dateLabel}}</text>
+      <text class="bill-ghdr-sum">支出 ¥{{item.daySum}}</text>
+    </view>
+    <view
+      wx:for="{{item.items}}" wx:for-item="bill" wx:key="id"
+      class="bill-item"
+      bindtap="onBillTap"
+      data-id="{{bill.id}}"
+    >
+      <view class="bill-ico" style="background:{{bill.bg}}">{{bill.e}}</view>
+      <view class="bill-mid">
+        <text class="bill-name">{{bill.name}}</text>
+        <text class="bill-sub">{{bill.catName}} · {{bill.timeStr}}</text>
+      </view>
+      <text class="bill-amt">¥{{bill.amtStr}}</text>
+    </view>
+  </view>
+
+  <view style="height:240rpx"></view>
+</view>
+
+<!-- ================================================================
+  预算 Modal
+================================================================ -->
+<view class="modal-mask" wx:if="{{budgetModalVisible}}" catchtap="closeBudgetModal"></view>
+<view class="modal-box" wx:if="{{budgetModalVisible}}">
+  <view class="mbox-ttl">设置月度预算</view>
+  <view class="mbox-sub">合理的预算让你更有掌控感</view>
+  <input
+    class="minp"
+    type="number"
+    placeholder="请输入金额"
+    value="{{budgetInput}}"
+    bindinput="onBudgetInput"
+    focus="{{budgetModalVisible}}"
+    adjust-position="{{false}}"
+    hold-keyboard
+  />
+  <view class="mbtns">
+    <button class="mbtn mbtn-cancel" catchtap="closeBudgetModal">取消</button>
+    <button class="mbtn mbtn-ok" catchtap="onSaveBudget">保存</button>
+  </view>
+</view>
+
+<!-- ================================================================
+  重复检测 Modal
+================================================================ -->
+<view class="modal-mask" wx:if="{{dupModalVisible}}" catchtap="cancelDup"></view>
+<view class="modal-box" wx:if="{{dupModalVisible}}">
+  <view class="mbox-ttl">可能重复记账</view>
+  <view class="mbox-sub">{{dupDesc}}</view>
+  <view class="mbtns">
+    <button class="mbtn mbtn-cancel" catchtap="cancelDup">不记了</button>
+    <button class="mbtn mbtn-ok" catchtap="confirmDup">还是记入</button>
+  </view>
+</view>

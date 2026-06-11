@@ -1,0 +1,106 @@
+/* pages/edit/edit.wxss */
+
+.page-wrap {
+  background: #F0F1F5;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.scroll-area {
+  flex: 1;
+  /* leave room for the 3-button bar */
+  height: calc(100vh - 176rpx - env(safe-area-inset-bottom));
+}
+
+.fields {
+  padding: 32rpx 24rpx 32rpx;
+}
+
+.field {
+  background: #fff;
+  border-radius: 32rpx;
+  padding: 28rpx 32rpx;
+  margin-bottom: 24rpx;
+}
+
+.field-label {
+  font-size: 24rpx;
+  color: #999;
+  display: block;
+  margin-bottom: 16rpx;
+}
+
+.finp {
+  width: 100%;
+  height: 72rpx;
+  font-size: 32rpx;
+  color: #191919;
+  border: none;
+  background: transparent;
+  display: block;
+}
+
+.finp-picker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 72rpx;
+}
+.picker-arrow {
+  font-size: 40rpx;
+  color: #AAA;
+}
+
+/* 分类网格 */
+.cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+}
+.cat-item {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 12rpx 20rpx;
+  border-radius: 40rpx;
+  border: 3rpx solid #EBEBEB;
+  font-size: 26rpx;
+  color: #555;
+  background: #fff;
+}
+.cat-item.on {
+  border-color: var(--cc);
+  background: var(--cb);
+  color: #191919;
+  font-weight: 500;
+}
+
+/* 底部按钮栏 */
+.btns-bar {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  display: flex;
+  gap: 16rpx;
+  padding: 20rpx 32rpx;
+  padding-bottom: calc(20rpx + env(safe-area-inset-bottom));
+  background: #fff;
+  border-top: 1rpx solid #F0F0F0;
+  z-index: 10;
+}
+.btn {
+  flex: 1;
+  height: 88rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: 24rpx;
+  font-size: 28rpx;
+  font-weight: 500;
+  border: none;
+}
+.btn::after { border: none; }
+.btn-cancel { background: #F5F5F5; color: #666; }
+.btn-del    { background: #FFF0F0; color: #FF6060; }
+.btn-ok     { background: #07C160; color: #fff; }

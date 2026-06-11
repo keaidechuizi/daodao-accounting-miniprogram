@@ -1,0 +1,117 @@
+<!-- pages/stats/stats.wxml -->
+<view class="page-wrap">
+  <view class="workspace-top">
+    <view class="top-row">
+      <view class="workspace-title">{{monthLabel}}</view>
+      <view class="sync-pill">● 已同步</view>
+    </view>
+    <view class="month-tabs">
+      <view class="month-tab {{period === 'last' ? 'active' : 'muted'}}" bindtap="onPeriodTap" data-period="last">上月</view>
+      <view class="month-tab {{period === 'current' ? 'active' : 'muted'}}" bindtap="onPeriodTap" data-period="current">本月</view>
+      <view class="month-tab {{period === 'all' ? 'active' : 'muted'}}" bindtap="onPeriodTap" data-period="all">全部</view>
+    </view>
+  </view>
+
+  <view class="summary-grid">
+    <view class="metric-card">
+        <view class="metric-label">{{periodSpendLabel}}</view>
+      <view class="metric-amount">¥{{totalAmt}}</view>
+      <view class="bar-row"><view class="bar-fill" style="width:{{budgetPct}}%"></view></view>
+      <view class="budget-mini" wx:if="{{budget > 0}}">
+        <text>预算 ¥{{budget}}</text>
+        <text>剩余 ¥{{budgetRemain}}</text>
+      </view>
+      <view class="budget-mini" wx:else>
+        <text>未设置预算</text>
+      </view>
+    </view>
+    <view class="metric-card">
+      <view class="metric-label">{{periodMaxLabel}}</view>
+      <view class="metric-amount">¥{{maxRecord.amount}}</view>
+      <view class="metric-desc">{{maxRecord.desc}}</view>
+    </view>
+  </view>
+
+  <view class="trend-card">
+    <view class="trend-head">
+      <view>
+        <view class="section-title">消费趋势</view>
+        <view class="section-note">按日期统计每日总支出</view>
+      </view>
+      <view class="delta-pill">{{trendDeltaLabel}}</view>
+    </view>
+    <view class="trend-amounts">
+      <text wx:for="{{trendDays}}" wx:key="label">¥{{item.amount}}</text>
+    </view>
+    <view class="trend-bars">
+      <view wx:for="{{trendDays}}" wx:key="label" class="trend-bar-wrap">
+        <view class="trend-bar {{item.rawAmount > 100 ? 'hot' : ''}}" style="height:{{item.barPct}}%"></view>
+      </view>
+    </view>
+    <view class="trend-labels">
+      <text wx:for="{{trendDays}}" wx:key="label">{{item.label}}</text>
+    </view>
+  </view>
+
+  <view class="ledger-tools">
+    <view class="ledger-head">
+      <view class="section-title">账单明细</view>
+      <view class="section-note">{{filteredCount}} 笔</view>
+    </view>
+    <input
+      class="search-box"
+      placeholder="搜索账单、分类、金额或日期"
+      value="{{keyword}}"
+      bindinput="onSearchInput"
+      bindconfirm="onSearchInput"
+      confirm-type="search"
+      adjust-position="{{false}}"
+    />
+    <scroll-view class="filter-scroll" scroll-x enhanced show-scrollbar="{{false}}">
+      <view class="filter-inner">
+        <view
+          wx:for="{{primaryFilters}}"
+          wx:key="id"
+          class="filter {{activeCat === item.id ? 'active' : ''}}"
+          bindtap="onFilterTap"
+          data-catid="{{item.id}}"
+        >{{item.name}}</view>
+        <view class="filter" bindtap="toggleMoreCats">更多</view>
+      </view>
+    </scroll-view>
+    <view class="more-cats" wx:if="{{showMoreCats}}">
+      <view
+        wx:for="{{moreFilters}}"
+        wx:key="id"
+        class="filter {{activeCat === item.id ? 'active' : ''}}"
+        bindtap="onFilterTap"
+        data-catid="{{item.id}}"
+      >{{item.name}}</view>
+    </view>
+  </view>
+
+  <view class="empty" wx:if="{{billGroups.length === 0}}">
+    <text>没有匹配的账单</text>
+  </view>
+
+  <view wx:for="{{billGroups}}" wx:key="dateKey" class="bill-group">
+    <view class="bill-date">{{item.dateLabel}}</view>
+    <view
+      wx:for="{{item.items}}"
+      wx:for-item="bill"
+      wx:key="id"
+      class="bill-item"
+      bindtap="onBillTap"
+      data-id="{{bill.id}}"
+    >
+      <view class="bill-ico" style="background:{{bill.bg}}">{{bill.e}}</view>
+      <view class="bill-mid">
+        <text class="bill-name">{{bill.name}}</text>
+        <text class="bill-sub">{{bill.catName}} · {{bill.timeStr}}</text>
+      </view>
+      <text class="bill-amt">¥{{bill.amount}}</text>
+    </view>
+  </view>
+
+  <view class="bottom-spacer"></view>
+</view>

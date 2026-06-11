@@ -1,0 +1,98 @@
+<!-- pages/add/add.wxml -->
+<view class="page-wrap">
+  <view class="chat-hero">
+    <view>
+      <view class="chat-title">叨叨账</view>
+      <view class="chat-sub">像聊天一样记账</view>
+    </view>
+    <view class="sync-pill">● 已同步</view>
+  </view>
+
+  <scroll-view class="scroll-area" scroll-y enhanced scroll-with-animation scroll-into-view="{{scrollTarget}}" scroll-top="{{scrollTop}}">
+    <view class="body">
+      <view
+        wx:for="{{messages}}"
+        wx:key="index"
+        class="bubble {{item.role === 'user' ? 'user' : 'bot'}}"
+      >{{item.text}}</view>
+
+      <view id="latest-draft" class="draft-card" wx:if="{{hasDraft}}">
+        <view class="draft-head">
+          <view>
+            <view class="draft-title">待确认 {{draftRecs.length}} 笔</view>
+            <view class="draft-note">逐条检查后再保存</view>
+          </view>
+          <view class="draft-badge">可编辑</view>
+        </view>
+
+        <view wx:for="{{draftRecs}}" wx:for-item="draft" wx:for-index="draftIndex" wx:key="index" class="draft-item">
+          <view class="draft-row-main">
+            <view class="draft-icon" style="background:{{draft.catBg}}">{{draft.catIcon}}</view>
+            <view class="draft-mid">
+              <input
+                class="draft-name"
+                value="{{draft.name}}"
+                bindinput="onName"
+                data-index="{{draftIndex}}"
+                maxlength="20"
+              />
+              <picker mode="date" value="{{draft.dateStr}}" bindchange="onDate" data-index="{{draftIndex}}">
+                <view class="draft-date">{{draft.dateStr}}</view>
+              </picker>
+            </view>
+            <view class="draft-amount">
+              <input
+                class="draft-amt"
+                type="text"
+                value="{{draft.amountDisplay}}"
+                bindinput="onAmt"
+                data-index="{{draftIndex}}"
+              />
+            </view>
+          </view>
+
+          <view class="draft-cat-line">
+            <text class="draft-cat-label">分类</text>
+            <text class="draft-cat-current" style="color:{{draft.catColor}};background:{{draft.catBg}}">{{draft.catIcon}} {{draft.catName}}</text>
+          </view>
+
+          <scroll-view class="cat-scroll" scroll-x enhanced show-scrollbar="{{false}}" scroll-into-view="cat-{{draftIndex}}-{{draft.catId}}" scroll-with-animation>
+            <view class="cat-inner">
+              <view
+                wx:for="{{allCats}}"
+                wx:for-item="cat"
+                wx:key="id"
+                id="cat-{{draftIndex}}-{{cat.id}}"
+                class="cat-chip {{draft.catId === cat.id ? 'on' : ''}}"
+                style="--cc:{{cat.c}};--cb:{{cat.bg}}"
+                catchtap="onCat"
+                data-index="{{draftIndex}}"
+                data-catid="{{cat.id}}"
+              >{{cat.e}} {{cat.name}}</view>
+            </view>
+          </scroll-view>
+
+          <view class="remove-line" catchtap="onRemoveDraft" data-index="{{draftIndex}}">删除这笔</view>
+        </view>
+
+        <button class="btn-save" catchtap="onSaveAll">确认保存 {{draftRecs.length}} 笔</button>
+      </view>
+      <view id="chat-bottom" class="chat-bottom"></view>
+    </view>
+  </scroll-view>
+
+  <view class="composer" style="bottom: {{composerBottom}}">
+    <input
+      class="composer-input"
+      value="{{inputText}}"
+      bindinput="onInput"
+      bindfocus="onComposerFocus"
+      bindblur="onComposerBlur"
+      bindkeyboardheightchange="onKeyboardHeightChange"
+      placeholder="例：早上咖啡20，中午外卖35"
+      cursor-spacing="16"
+      adjust-position="{{false}}"
+    />
+    <button class="send-btn {{inputText ? '' : 'dim'}}" catchtap="onSend">➜</button>
+  </view>
+</view>

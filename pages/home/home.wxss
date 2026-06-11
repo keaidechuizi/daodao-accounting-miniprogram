@@ -1,0 +1,161 @@
+/* pages/home/home.wxss */
+
+.page-wrap {
+  background: #F0F1F5;
+  min-height: 100vh;
+}
+
+/* ══ Hero ══ */
+.hero {
+  background: linear-gradient(148deg, #0EC15F 0%, #07C160 55%, #05A652 100%);
+  border-radius: 0 0 64rpx 64rpx;
+  padding: 32rpx 44rpx 48rpx;
+  position: relative;
+  overflow: hidden;
+}
+.hero::after {
+  content: '';
+  position: absolute;
+  right: -80rpx; top: -80rpx;
+  width: 360rpx; height: 360rpx;
+  border-radius: 50%;
+  background: rgba(255,255,255,.07);
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  right: 120rpx; top: 40rpx;
+  width: 180rpx; height: 180rpx;
+  border-radius: 50%;
+  background: rgba(255,255,255,.05);
+}
+.hero-label {
+  font-size: 26rpx;
+  color: rgba(255,255,255,.8);
+  margin-bottom: 8rpx;
+  position: relative; z-index: 1;
+}
+.hero-amount {
+  display: flex;
+  align-items: baseline;
+  gap: 4rpx;
+  position: relative; z-index: 1;
+}
+.hero-small { font-size: 40rpx; font-weight: 500; color: #fff; }
+.hero-num   { font-size: 80rpx; font-weight: 700; color: #fff; letter-spacing: -3rpx; line-height: 1.1; }
+
+.budget-unset {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(255,255,255,.15);
+  border-radius: 24rpx;
+  padding: 20rpx 28rpx;
+  margin-top: 24rpx;
+  position: relative; z-index: 1;
+}
+.budget-unset-hint { font-size: 24rpx; color: rgba(255,255,255,.9); }
+.budget-unset-btn  {
+  font-size: 22rpx; color: #fff;
+  background: rgba(255,255,255,.25);
+  border-radius: 14rpx; padding: 6rpx 20rpx;
+  flex-shrink: 0;
+}
+
+.budget-area { margin-top: 28rpx; position: relative; z-index: 1; }
+.budget-row  { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12rpx; }
+.budget-label  { font-size: 24rpx; color: rgba(255,255,255,.8); }
+.budget-remain { font-size: 24rpx; color: #fff; font-weight: 600; }
+.budget-remain.over { color: #FFD060; }
+.bbar-bg { height: 8rpx; background: rgba(255,255,255,.28); border-radius: 4rpx; overflow: hidden; }
+.bbar-fill { height: 8rpx; border-radius: 4rpx; max-width: 100%; }
+.budget-tip-row { display: flex; align-items: center; margin-top: 12rpx; }
+.budget-tip      { font-size: 22rpx; color: rgba(255,255,255,.85); flex: 1; }
+.budget-tip-edit { font-size: 22rpx; color: rgba(255,255,255,.65); text-decoration: underline; }
+
+.hero-stats { display: flex; margin-top: 28rpx; position: relative; z-index: 1; }
+.hstat { flex: 1; display: flex; flex-direction: column; gap: 4rpx; padding: 0 20rpx; }
+.hstat:first-child { padding-left: 0; }
+.hstat:last-child  { padding-right: 0; }
+.hstat-mid { border-left: 1rpx solid rgba(255,255,255,.2); border-right: 1rpx solid rgba(255,255,255,.2); }
+.hstat-label { font-size: 22rpx; color: rgba(255,255,255,.7); }
+.hstat-val   { font-size: 30rpx; font-weight: 600; color: #fff; }
+
+/* ══ 列表 ══ */
+.sec-hdr { display: flex; justify-content: space-between; align-items: center; padding: 32rpx 32rpx 16rpx; }
+.sec-hdr-title { font-size: 30rpx; font-weight: 600; color: #191919; }
+.sec-hdr-link  { font-size: 24rpx; color: #07C160; }
+
+.empty { text-align: center; padding: 96rpx 40rpx; color: #CCC; }
+.eico  { font-size: 88rpx; margin-bottom: 20rpx; }
+.empty text { font-size: 28rpx; line-height: 1.8; display: block; }
+
+.bill-group { margin: 0 24rpx 20rpx; background: #fff; border-radius: 32rpx; overflow: hidden; }
+.bill-ghdr  { display: flex; justify-content: space-between; align-items: center; padding: 16rpx 28rpx 12rpx; background: #FAFAFA; border-bottom: 1rpx solid #F3F3F3; }
+.bill-ghdr-date { font-size: 24rpx; color: #AAA; }
+.bill-ghdr-sum  { font-size: 24rpx; color: #FF6060; font-weight: 600; }
+.bill-item { display: flex; align-items: center; gap: 24rpx; padding: 20rpx 28rpx; border-bottom: 1rpx solid #F8F8F8; }
+.bill-item:last-child { border-bottom: none; }
+.bill-ico  { width: 80rpx; height: 80rpx; border-radius: 24rpx; display: flex; align-items: center; justify-content: center; font-size: 40rpx; flex-shrink: 0; }
+.bill-mid  { flex: 1; min-width: 0; }
+.bill-name { font-size: 28rpx; color: #191919; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.bill-sub  { font-size: 22rpx; color: #BBB; margin-top: 4rpx; display: block; }
+.bill-amt  { font-size: 30rpx; font-weight: 600; color: #191919; flex-shrink: 0; }
+
+/* ══ 预算 Modal ══ */
+.modal-mask {
+  position: fixed;
+  top: 0; right: 0; bottom: 0; left: 0;
+  background: rgba(0,0,0,.45);
+  z-index: 85;
+}
+.modal-box {
+  position: fixed;
+  left: 40rpx; right: 40rpx;
+  top: 50%;
+  transform: translateY(-50%);
+  background: #fff;
+  border-radius: 40rpx;
+  padding: 48rpx 36rpx 40rpx;
+  z-index: 86;
+  box-sizing: border-box;
+}
+.mbox-ttl { font-size: 34rpx; font-weight: 600; color: #191919; text-align: center; }
+.mbox-sub { font-size: 26rpx; color: #999; text-align: center; margin-top: 12rpx; line-height: 1.5; }
+.minp {
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 32rpx;
+  border: 3rpx solid #E8E8E8;
+  border-radius: 20rpx;
+  padding: 0 24rpx;
+  height: 88rpx;
+  line-height: 88rpx;
+  font-size: 36rpx;
+  font-weight: 600;
+  color: #191919;
+  text-align: center;
+  background: #fff;
+}
+.mbtns { display: flex; gap: 20rpx; margin-top: 32rpx; }
+
+/* ══ 全局按钮居中修复 ══
+   WeChat button 默认内边距会让文字偏上/偏下，
+   用 display:flex + align-items:center + padding:0 强制垂直居中
+*/
+.mbtn {
+  flex: 1;
+  height: 88rpx;
+  /* flex 居中取代 line-height 技巧 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: 20rpx;
+  font-size: 28rpx;
+  font-weight: 500;
+  border: none;
+}
+.mbtn::after { border: none; }
+.mbtn-cancel { background: #F5F5F5; color: #666; }
+.mbtn-ok     { background: #07C160; color: #fff; }

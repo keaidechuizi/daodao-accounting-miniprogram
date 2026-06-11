@@ -1,0 +1,65 @@
+<!-- pages/edit/edit.wxml -->
+<view class="page-wrap">
+
+  <scroll-view class="scroll-area" scroll-y enhanced>
+    <view class="fields">
+
+      <view class="field">
+        <text class="field-label">消费名称</text>
+        <input
+          class="finp"
+          value="{{rec.name}}"
+          bindinput="onName"
+          placeholder="例：麦当劳午餐"
+          maxlength="20"
+          adjust-position="{{false}}"
+        />
+      </view>
+
+      <view class="field">
+        <text class="field-label">金额（元）</text>
+        <input
+          class="finp"
+          type="digit"
+          value="{{rec.amtStr}}"
+          bindinput="onAmt"
+          placeholder="0.00"
+          adjust-position="{{false}}"
+        />
+      </view>
+
+      <view class="field">
+        <text class="field-label">日期</text>
+        <picker mode="date" value="{{rec.dateStr}}" bindchange="onDate">
+          <view class="finp finp-picker">
+            <text>{{rec.dateStr}}</text>
+            <text class="picker-arrow">›</text>
+          </view>
+        </picker>
+      </view>
+
+      <view class="field">
+        <text class="field-label">分类</text>
+        <view class="cats">
+          <view
+            wx:for="{{allCats}}"
+            wx:key="id"
+            class="cat-item {{rec.catId === item.id ? 'on' : ''}}"
+            style="--cc:{{item.c}};--cb:{{item.bg}}"
+            catchtap="onCat"
+            data-catid="{{item.id}}"
+          >{{item.e}} {{item.name}}</view>
+        </view>
+      </view>
+
+    </view>
+  </scroll-view>
+
+  <!-- 底部三按钮 -->
+  <view class="btns-bar">
+    <button class="btn btn-cancel" catchtap="onCancel">取消</button>
+    <button class="btn btn-del" catchtap="onDelete">删除</button>
+    <button class="btn btn-ok" catchtap="onSave">保存</button>
+  </view>
+
+</view>
