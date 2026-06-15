@@ -1,114 +1,79 @@
-# 记一下 — AI 对话记账小程序
+# 叨叨账 - 对话式 AI 记账小程序
 
-> 用自然语言记账，如"午饭35元"，AI 自动解析分类。
+叨叨账是一款微信小程序记账工具，核心目标是降低记账输入成本：用户用自然语言输入一句话，系统自动拆分账单、识别金额、日期、分类和备注，并在保存前提供可编辑确认。
 
----
+## 产品亮点
 
-## 目录结构
+- **一句话记账**：支持 `早上咖啡20，中午外卖35，晚上打车18` 这类多笔输入。
+- **自然语言日期**：支持今天、昨天、前天、大前天、上周日、具体日期等表达。
+- **AA / 人均场景**：支持 `火锅200四个人AA`、`剧本杀1000 8人`、`人均75的火锅`。
+- **保存前确认**：解析结果先进入待确认卡片，用户可改名称、金额、日期和分类。
+- **分类体系**：覆盖餐饮、交通、购物、家庭、医疗、娱乐、旅行、收入、宠物、育儿、其它。
+- **预算感知**：首页展示月支出、今日支出、本周支出、预算剩余和进度。
+- **统计检索**：统计页支持按月份、分类、关键词、金额和日期筛选账单。
+- **本地优先 + 可同步**：默认使用 `wx.storage`，配置后端域名后可同步到服务端。
 
+## 核心流程
+
+```text
+用户自然语言输入
+-> 解析金额 / 日期 / 人数 / 分类 / 实体名称
+-> 生成待确认账单
+-> 用户检查或修正
+-> 保存到账本
+-> 首页和统计页实时更新
 ```
-miniprogram/
-├── app.js              全局入口（globalData、本地存储、云同步）
-├── app.json            页面注册 + 自定义 tabBar 配置
-├── app.wxss            全局基础样式
-├── sitemap.json
-├── project.config.json 微信开发者工具配置
-│
+
+## 技术实现
+
+- 微信小程序原生框架：WXML / WXSS / JavaScript
+- 自定义 tabBar
+- 自然语言解析：规则解析 + 实体优先提取 + 分类词表
+- 数据存储：本地 `wx.storage`
+- 网络同步：`wx.request` 封装
+- UI：移动端对话流、账单确认卡片、统计工作台
+
+## 项目结构
+
+```text
+.
+├── app.js
+├── app.json
+├── app.wxss
+├── custom-tab-bar/
+├── pages/
+│   ├── add/      # 对话式记账页
+│   ├── edit/     # 账单编辑页
+│   ├── home/     # 首页账本与预算
+│   └── stats/    # 统计与搜索
 ├── utils/
-│   ├── cats.js         消费分类配置（9 类 + 关键词）
-│   ├── parse.js        自然语言解析（金额 + 分类 + 查询）
-│   └── api.js          服务端 HTTP 封装（wx.request）
-│
-├── custom-tab-bar/     自定义底部导航（无需 PNG 图标）
-│   ├── index.js
-│   ├── index.json
-│   ├── index.wxml
-│   └── index.wxss
-│
-└── pages/
-    ├── home/           首页（账单列表 + FAB 记账 + 预算卡）
-    │   ├── home.js
-    │   ├── home.json
-    │   ├── home.wxml
-    │   └── home.wxss
-    └── stats/          统计页（甜甜圈图 + 分类明细）
-        ├── stats.js
-        ├── stats.json
-        ├── stats.wxml
-        └── stats.wxss
-
-server/
-├── app.js              Express 入口
-├── db.js               SQLite 初始化（WAL 模式）
-├── package.json
-├── .env.example        环境变量模板
-├── middleware/
-│   └── auth.js         JWT 鉴权中间件
-└── routes/
-    ├── auth.js         POST /api/auth/login
-    ├── records.js      GET/POST/DELETE /api/records
-    ├── budget.js       GET/PUT /api/budget
-    └── stats.js        GET /api/stats
+│   ├── amount.js # 金额格式化
+│   ├── api.js    # 服务端请求封装
+│   ├── cats.js   # 分类与实体词表
+│   └── parse.js  # 自然语言解析
+└── sitemap.json
 ```
 
----
+## 本地运行
 
-## 快速启动
+1. 安装微信开发者工具。
+2. 导入本目录。
+3. 在 `project.config.json` 中替换为自己的小程序 AppID。
+4. 如需连接服务端，在 `utils/api.js` 中配置 `API_BASE`。
 
-### 1. 前端小程序
+## 解析样例
 
-1. 安装 [微信开发者工具](https://developers.weixin.qq.com/miniprogram/dev/devtools/download.html)
-2. 导入 `miniprogram/` 目录
-3. 在 `project.config.json` 中填写真实 `appid`（微信公众平台获取）
-4. 若暂不使用后端，保持 `utils/api.js` 中 `API_BASE = ''` 即可纯本地运行
+| 输入 | 识别结果 |
+| --- | --- |
+| `早上咖啡20，中午外卖35，晚上打车18` | 3 笔：咖啡、外卖、打车 |
+| `昨天买了本书20` | 书 / 20 / 购物 / 昨天 |
+| `剧本杀1000 8人` | 剧本杀 / 125 / 娱乐 |
+| `火锅1200十二个人AA` | 火锅 / 100 / 餐饮 |
+| `刚才杂志10` | 杂志 / 10 / 购物 |
 
-### 2. 后端服务器（可选，阿里云 ECS）
+## 面试讲解重点
 
-```bash
-cd server
-cp .env.example .env
-# 编辑 .env，填写 JWT_SECRET、WX_APPID、WX_APPSECRET
-npm install
-node app.js
-```
-
-**环境变量说明（`.env`）：**
-
-| 变量           | 说明                        |
-|----------------|-----------------------------|
-| PORT           | 端口，默认 3000              |
-| JWT_SECRET     | JWT 签名密钥，随机长字符串   |
-| WX_APPID       | 微信小程序 AppID             |
-| WX_APPSECRET   | 微信小程序 AppSecret         |
-| DB_PATH        | SQLite 文件路径，默认 ./jz.db |
-
-### 3. 联调
-
-1. 在 `utils/api.js` 第 7 行填写服务器地址：
-   ```js
-   var API_BASE = 'https://your-server.com';
-   ```
-2. 在微信公众平台 → 开发 → 开发设置 → 服务器域名，添加该域名到 `request 合法域名`
-
----
-
-## 功能说明
-
-| 功能 | 说明 |
-|------|------|
-| AI 记账 | 输入"午饭35元"自动解析金额和分类 |
-| 快捷分类 | 点击分类 chip 输入金额快速记账 |
-| 月预算 | 设置预算后显示进度条和提示语 |
-| 编辑/删除 | 点击账单条目可修改名称、金额、分类 |
-| 重复检测 | 同天同分类近似金额时弹出确认 |
-| 统计图表 | 甜甜圈图按分类展示支出占比 |
-| 云同步 | 配置后端后自动同步到服务器 |
-
----
-
-## 技术栈
-
-- **前端**：微信小程序原生框架（WXML / WXSS / JS），无第三方 UI 库
-- **后端**：Node.js + Express + better-sqlite3 + jsonwebtoken
-- **存储**：本地 wx.storage + 服务端 SQLite（WAL 模式）
-- **图表**：Canvas type="2d" 手绘甜甜圈图
+- 从“记账麻烦”出发，把传统表单输入改成对话式输入。
+- 解析结果不直接入账，而是先确认，降低 AI 误识别造成的数据污染。
+- 自然语言解析不是单 case 修补，而是拆成金额、日期、人数、实体和分类几个独立步骤。
+- 账单数据按时间排序，并支持预算和统计页检索，形成完整闭环。
